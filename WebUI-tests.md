@@ -45,6 +45,42 @@ The main objectives while writing the tests, are:
 * **Configurability**: unlike unit tests, the end-to-end tests must support running on different environments, including developer's machines.
 * **Maintainability**: ensure that tests can be kept up-to-date with relative easiness. Important parts of this goal are: reusing the repetitive routines, specific to the application; having an abstraction (logical) level between application and underlying browser interaction, and isolating the most breakable code (related to the UI).
 
+## Logging
+
+The logs contain information useful for the following activities:
+
+* Debugging the tests. This log is reported with 
+* Checking what test is doing in order to repeat operations manually
+* Overall test status
+
+Example of the log:
+
+    >>> Start st2web on Firefox at http://localhost:9101/webui
+          browser: Running on Firefox
+          browser: Navigating to http://localhost:9101/webui
+          web page: Wait for //div[contains(@class,"login")] to be present
+    >>> Login
+          browser: Navigating to http://localhost:9101/webui
+          web page: Wait for //div[contains(@class,"login")] to be present
+          web page: Wait for //input[contains(@class,"login__button")] to be clickable
+          web element: Click
+        Wait for History to load
+          web page: Wait for //div[contains(@class,"panel__toolbar-title") and contains(text(), "History")] to be present
+    <<< Logged-in successfully
+        Switch to Actions
+          web page: Wait for //a[contains(@href, "actions")] to be present
+          web page: Wait for //a[contains(@href, "actions")] to be clickable
+          web element: Click
+    <...>
+    ----------------------------------------------------------------------
+    Ran 2 tests in 36.188s
+
+    OK
+
+The ``>>>`` sign marks repeatable steps someone can perform manually; ``<<<`` display the outcome of those steps, while test was running
+The log lines with more indentation are for debugging
+In the end the summary of the number of tests and overall status are provided by ``unittest`` framework
+
 ## Library Structure
 
 The reusable code that can be shared by all tests is stored in the ``lib`` folder and has the following structure:
