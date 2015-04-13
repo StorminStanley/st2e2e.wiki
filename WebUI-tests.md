@@ -37,3 +37,39 @@ At the end of each test the browser is closed.
 
 # Concepts
 
+## Tests
+
+The main objectives while writing the tests, are:
+
+* **Readability**: anyone looking at the test should have a gist of what is tested and what is verified
+* **Configurability**: unlike unit tests, the end-to-end tests must support running on different environments, including developer's machines.
+* **Maintainability**: ensure that tests can be kept up-to-date with relative easiness. Important parts of this goal are: reusing the repetitive routines, specific to the application; having an abstraction (logical) level between application and underlying browser interaction, and isolating the most breakable code (related to the UI).
+
+## Library Structure
+
+The reusable code that can be shared by all tests is stored in the ``lib`` folder and has the following structure:
+    
+    /lib  
+     |--/web  
+           |--abstract*.py 
+           |--selenium*.py  
+           |--implementation_factory.py  
+     |--st2web*.py  
+
+* **/web** - general browser library
+* **abstract*.py** - abstract definition of the browser, webpage, web element, and web page synchronization objects. Any implementation, that uses some library and extends those objects will be acceptable for the tests.
+* **selenium*.py** - the selenium-specific implementation of the browser, webpage, web element, and web page synchronization objects.
+* **implementation_factory.py** - allows to control a specific implementation of the library, without directly referring to it from the tests. For example, if test or application library needs to open Firefox, it would call:  
+    ``self.browser = ImplementationFactory().get_firefox()``
+* **st2web*.py** - webui application library. The library contains of common functions and locators, the class that represents the application and representation of each page.
+
+The tests will always use the application library only, thus changes in the UI can be fixed once per library, and the tests do not need to be changed. For example:
+
+* If some xpath was changed, only ``st2web_locators`` file needs to be changed
+* If pages change structure (e.g. navigation between tabs completely changes), ``st2web_locators`` and ``st2web_common`` may need to change
+* If additional methods are required for Actions, only ``st2web_locators`` and ``st2web_actions_page`` will need to change
+And so on
+
+# Bugs and Limitations
+
+Submitted as Issues in this repository, with _webui tests:_ prefix
